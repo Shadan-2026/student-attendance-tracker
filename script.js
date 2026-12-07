@@ -6,16 +6,29 @@ const defaultSubjects = [
   { id: 3, name: 'Computer Networks', attended: 10, total: 15 },
 ];
 
-let subjects = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || defaultSubjects;
+function safeLoad() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [...defaultSubjects];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [...defaultSubjects];
+  } catch {
+    return [...defaultSubjects];
+  }
+}
+
+function safeSave(data) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch {}
+}
+
+let subjects = safeLoad();
 
 const form = document.getElementById('subject-form');
 const listEl = document.getElementById('subjects-list');
 const overallEl = document.getElementById('overall-percent');
 const countEl = document.getElementById('subject-count');
-
-function saveSubjects() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(subjects));
-}
 
 function calcPercentage(attended, total) {
   if (total === 0) return 0;
@@ -27,6 +40,13 @@ function render() {
 
   let sumAttended = 0;
   let sumTotal = 0;
+
+  if (subjects.length === 0) {
+    const empty = document.createElement('p');
+    empty.style.color = '#64748b';
+    empty.textContent = 'No subjects added yet. Use the form above to add one.';
+    listEl.appendChild(empty);
+  }
 
   subjects.forEach((subject) => {
     sumAttended += subject.attended;
@@ -55,12 +75,26 @@ function render() {
 
     const actions = document.createElement('div');
     actions.className = 'actions';
-    actions.innerHTML = `
-      <button type="button" class="btn btn-present" onclick="markClass(${subject.id}, true)">+ Present</button>
-      <button type="button" class="btn btn-absent" onclick="markClass(${subject.id}, false)">+ Absent</button>
-      <button type="button" class="btn btn-delete" onclick="deleteSubject(${subject.id})">Remove</button>
-    `;
 
+    const presentBtn = document.createElement('button');
+    presentBtn.type = 'button';
+    presentBtn.className = 'btn btn-present';
+    presentBtn.textContent = '+ Present';
+    presentBtn.addEventListener('click', () => markClass(subject.id, true));
+
+    const absentBtn = document.createElement('button');
+    absentBtn.type = 'button';
+    absentBtn.className = 'btn btn-absent';
+    absentBtn.textContent = '+ Absent';
+    absentBtn.addEventListener('click', () => markClass(subject.id, false));
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'btn btn-delete';
+    delBtn.textContent = 'Remove';
+    delBtn.addEventListener('click', () => deleteSubject(subject.id));
+
+    actions.append(presentBtn, absentBtn, delBtn);
     card.append(info, actions);
     listEl.appendChild(card);
   });
@@ -69,7 +103,7 @@ function render() {
   countEl.textContent = String(subjects.length);
 }
 
-window.markClass = function (id, isPresent) {
+function markClass(id, isPresent) {
   subjects = subjects.map((s) => {
     if (s.id !== id) return s;
     return {
@@ -78,15 +112,15 @@ window.markClass = function (id, isPresent) {
       total: s.total + 1,
     };
   });
-  saveSubjects();
+  safeSave(subjects);
   render();
-};
+}
 
-window.deleteSubject = function (id) {
+function deleteSubject(id) {
   subjects = subjects.filter((s) => s.id !== id);
-  saveSubjects();
+  safeSave(subjects);
   render();
-};
+}
 
 form.addEventListener('submit', (e) => {
   e.preventDefault();
@@ -97,7 +131,7 @@ form.addEventListener('submit', (e) => {
   if (!name) return;
 
   subjects.push({ id: Date.now(), name, attended, total });
-  saveSubjects();
+  safeSave(subjects);
   render();
   form.reset();
 });
