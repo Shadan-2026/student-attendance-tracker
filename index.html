@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Attendance Tracker</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <h1>Student Attendance Tracker</h1>
+      <p>Track classes attended and stay above your 75% attendance target.</p>
+    </header>
+
+    <section class="summary-bar">
+      <div class="stat-box">
+        <span class="stat-label">Overall Attendance</span>
+        <strong id="overall-percent">0%</strong>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Subjects Tracked</span>
+        <strong id="subject-count">0</strong>
+      </div>
+    </section>
+
+    <form id="subject-form" class="add-form">
+      <input type="text" id="subject-name" placeholder="Enter subject name (e.g., Data Structures)" required />
+      <input type="number" id="initial-attended" min="0" value="0" placeholder="Attended" aria-label="Classes attended" />
+      <input type="number" id="initial-total" min="0" value="0" placeholder="Total" aria-label="Total classes" />
+      <button type="submit">Add Subject</button>
+    </form>
+
+    <section id="subjects-list" class="subjects-list"></section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
